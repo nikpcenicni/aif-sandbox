@@ -1,5 +1,9 @@
 #!/usr/bin/env node
+import { run } from "./cli.js";
 
-// Placeholder: the `cli` work item in docs/specs replaces this file.
-process.stderr.write("csv2json: not implemented yet\n");
-process.exitCode = 1;
+// Setting exitCode, rather than calling process.exit(), lets piped output drain.
+process.exitCode = await run(process.argv.slice(2), {
+  stdin: process.stdin,
+  stdout: process.stdout,
+  stderr: process.stderr,
+});
