@@ -90,7 +90,7 @@ index.ts -> parser.ts, errors.ts   (public library surface)
 
 ### Skeleton from the scaffold stage (not a work item)
 
-- `package.json`: name `csv2json`, `"private": true`, `"type": "module"`, `engines.node` `>=22`, `bin` `{ "csv2json": "./dist/bin.js" }`, `exports` `"."` with `types` `./dist/index.d.ts` and `import` `./dist/index.js`, `files` `["dist"]`, no `dependencies`.
+- `package.json`: name `csv2json`, `"private": true`, `"type": "module"`, `engines.node` `>=22`, `bin` `{ "csv2json": "./dist/bin.js" }`, `exports` `"."` with `types` `./dist/index.d.ts` and `import` `./dist/index.js`, `files` `["dist"]`, no `dependencies` and no `license` field. Do not add a licence file.
 - Scripts: `build` (`tsc -p tsconfig.build.json`), `pretest` (`npm run build`, because process-level tests run `dist/bin.js`), `test` (`vitest run`), `lint` (ESLint and Prettier check).
 - `package-lock.json`, `.gitignore` (`node_modules`, `dist`), ESLint and Prettier configs, and a CI workflow running install, lint, build and test on Node 22.
 - `tsconfig.json`: `strict`, `module` and `moduleResolution` `NodeNext`, covering `src` and `test`. `tsconfig.build.json`: `src` only, `outDir` `dist`, declarations on. Relative imports use `.js` extensions.
@@ -221,11 +221,11 @@ The first three items run in parallel. `cli` starts once they are merged.
 4. `--delimiter ';'` and a real tab work. An empty, multi-character, quote or newline delimiter exits 2 without reading input.
 5. `--pretty` output equals `JSON.stringify(records, null, 2)` plus a newline.
 6. Each error code has a test proving its position and text. Through the CLI, malformed input exits 1 with empty stdout and one stderr line.
-7. Missing files, directories and invalid UTF-8 exit 1. Unknown options and extra files exit 2.
+7. Through the CLI, empty input exits 1 and header-only input prints `[]` and exits 0. Missing files, directories and invalid UTF-8 exit 1. Unknown options and extra files exit 2.
 8. Output of more than 1 MB through a pipe arrives complete, and closing the pipe early prints no stack trace.
 9. After a build, `import { parseCsv } from "csv2json"` resolves by package self-reference, with type declarations.
-10. `package.json` has no runtime dependencies.
-11. The README covers installing from source, CLI options, exit codes, a library example, and the behaviours users may not expect: string values, skipped blank lines, strict widths, integer-like key order and in-memory processing.
+10. `package.json` has no runtime dependencies and keeps `"private": true`; there is no licence file.
+11. The README covers installing from source, CLI options, exit codes, a library example, and the behaviours users may not expect: string values, skipped blank lines, strict widths, integer-like key order and in-memory processing. It does not suggest installing from npm.
 
 ## Risks and open questions
 
@@ -235,9 +235,11 @@ Risks:
 - **Strictness.** Some real exports have ragged rows or repeated headers and will be rejected. The messages identify the exact place to fix.
 - **Contract drift.** Parallel items compile against the signatures above; changing one requires updating this spec.
 
-Open questions for the owner. Work can proceed on the stated defaults:
+Open questions: none.
 
-1. Should numbers, booleans or empty fields be converted to JSON types? Default: no, all values stay strings, which preserves values like `007`.
-2. Should rows with too few or too many fields, and duplicate column names, count as malformed? Default: yes, exit 1.
-3. Should completely empty input be an error or produce `[]`? Default: error, exit 1. Header-only input produces `[]`.
-4. Will this be published to npm, and if so under what package name and licence? Default: not published, `private: true`, no licence file.
+Decisions confirmed by the owner:
+
+1. All values stay strings; nothing is converted to JSON types, so `007` is preserved (P7).
+2. Rows with too few or too many fields, and duplicate column names, are malformed and exit 1 (P5, P6).
+3. Empty input is an error and exits 1; header-only input produces `[]` (P8).
+4. The package is not published: `private: true` and no licence file.
